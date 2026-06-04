@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "631862241280",
+    "project_id": "campus-marketplace-b84b3",
+    "storage_bucket": "campus-marketplace-b84b3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:631862241280:android:bd4fd3767bf1c7feb110e5",
+        "android_client_info": {
+          "package_name": "com.grace.campusmarketplace"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJpZ6UXsQbTTrViGKBOYFsk7No1Dqjgnw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

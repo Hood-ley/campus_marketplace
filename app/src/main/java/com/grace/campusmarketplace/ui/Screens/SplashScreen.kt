@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
@@ -12,6 +13,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -23,11 +27,9 @@ import kotlinx.coroutines.delay
 @Composable
 fun SplashScreen(navController: NavController) {
 
-    // animation effect
-    val scale = remember { Animatable(initialValue = 0f) }
+    val scale = remember { Animatable(0f) }
 
-    // launched effect for splash delay
-    LaunchedEffect(key1 = Unit) {
+    LaunchedEffect(Unit) {
 
         scale.animateTo(
             targetValue = 1f,
@@ -37,9 +39,8 @@ fun SplashScreen(navController: NavController) {
             )
         )
 
-        delay(timeMillis = 1500)
+        delay(2500)
 
-        // navigate to login
         navController.navigate(Screen.Login.route) {
             popUpTo(Screen.Splash.route) {
                 inclusive = true
@@ -47,39 +48,92 @@ fun SplashScreen(navController: NavController) {
         }
     }
 
-    // UI Design
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF0F172A),
+                        Color(0xFF1E293B),
+                        Color(0xFF111827)
+                    )
+                )
+            ),
         contentAlignment = Alignment.Center
     ) {
 
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(24.dp)
         ) {
 
-            Icon(
-                imageVector = Icons.Default.ShoppingCart,
-                contentDescription = "Campus Marketplace Logo",
-                tint = MaterialTheme.colorScheme.primary,
+            Card(
                 modifier = Modifier
-                    .size(96.dp)
-                    .scale(scale.value)
-            )
+                    .size(180.dp)
+                    .scale(scale.value),
+                shape = RoundedCornerShape(40.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White.copy(alpha = 0.08f)
+                ),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = 20.dp
+                )
+            ) {
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+
+                    Icon(
+                        imageVector = Icons.Default.ShoppingCart,
+                        contentDescription = "Campus Marketplace Logo",
+                        tint = Color.White,
+                        modifier = Modifier.size(95.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
 
             Text(
                 text = "Campus Marketplace",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
             )
 
+            Spacer(modifier = Modifier.height(10.dp))
+
             Text(
-                text = "Buy and Sell within Campus",
+                text = "Buy • Sell • Connect",
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White.copy(alpha = 0.9f)
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "The Smart Campus Trading Hub",
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                color = Color.White.copy(alpha = 0.7f)
+            )
+
+            Spacer(modifier = Modifier.height(50.dp))
+
+            CircularProgressIndicator(
+                color = Color.White,
+                strokeWidth = 3.dp
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "Loading...",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.75f)
             )
         }
     }

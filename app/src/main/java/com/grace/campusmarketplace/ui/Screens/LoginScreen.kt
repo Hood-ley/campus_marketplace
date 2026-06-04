@@ -91,8 +91,15 @@ fun LoginScreen(navController: NavController) {
             ) {
                 Text(text = "Login")
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Forgot Password Link
+            TextButton(onClick = { navController.navigate(Screen.ForgotPassword.route) }) {
+                Text(text = "Forgot Password?")
+            }
             
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             
             // Register Link
             TextButton(onClick = { navController.navigate(Screen.Register.route) }) {

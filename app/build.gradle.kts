@@ -1,20 +1,17 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    id("com.google.gms.google-services")
 }
 
 android {
     namespace = "com.grace.campusmarketplace"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.grace.campusmarketplace"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
@@ -57,6 +54,18 @@ dependencies {
 
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     implementation(libs.androidx.navigation.runtime.ktx)
+    //firebase dependencies
+    //firebase BOM - management dependencies for firebase products
+    implementation(platform("com.google.firebase:firebase-bom:33.1.0"))
+    //firebase authentication product (auth)
+    implementation("com.google.firebase:firebase-auth-ktx")
+    //database
+    implementation("com.google.firebase:firebase-firestore-ktx")
+    //storage
+    implementation("com.google.firebase:firebase-storage-ktx")
+    //coroutines support for firebase i.e a way of handling
+    //background process
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

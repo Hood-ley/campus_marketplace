@@ -31,6 +31,11 @@ fun CampusMarketplaceNavGraph(
             RegisterScreen(navController)
         }
 
+        // Forgot Password Screen
+        composable(Screen.ForgotPassword.route) {
+            ForgotPasswordScreen(navController)
+        }
+
         // Dashboard Screen
         composable(Screen.Dashboard.route) {
             DashboardScreen(navController)
