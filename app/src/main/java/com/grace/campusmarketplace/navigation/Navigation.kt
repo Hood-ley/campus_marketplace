@@ -38,7 +38,22 @@ fun CampusMarketplaceNavGraph(
 
         // Dashboard Screen
         composable(Screen.Dashboard.route) {
-            DashboardScreen(navController)
+            HomeScreen(navController)
+        }
+
+        // Logout Screen
+        composable(Screen.Logout.route) {
+            LogoutScreen(navController)
+        }
+
+        // Profile Screen
+        composable(Screen.Profile.route) {
+            ProfileScreen(navController)
+        }
+
+        // Edit Profile Screen
+        composable(Screen.EditProfile.route) {
+            EditProfileScreen(navController)
         }
 
         // Upload Product Screen

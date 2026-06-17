@@ -42,6 +42,7 @@ fun ForgotPasswordScreen(
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
                 shape =
+
                 RoundedCornerShape(12.dp)
             ) {
 

@@ -16,6 +16,12 @@ sealed class Screen(val route: String) {
     object Dashboard :
         Screen("dashboard")
 
+    object Logout : Screen("logout")
+
+    object Profile : Screen("profile")
+
+    object EditProfile : Screen("edit_profile")
+
     // Product details screen
     object ProductDetail :
         Screen("product_detail/{productId}") {

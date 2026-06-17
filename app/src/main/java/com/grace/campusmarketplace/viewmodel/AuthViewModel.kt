@@ -155,4 +155,22 @@ class AuthViewModel : ViewModel(){
         _currentProfile.value = null
         _authState.value = AuthState.Logout
     }
+
+    // Update Profile
+    fun updateProfile(fullName: String, onComplete: (Boolean) -> Unit) {
+        val uid = auth.currentUser?.uid ?: return
+        viewModelScope.launch {
+            try {
+                db.collection("users").document(uid)
+                    .update("fullname", fullName)
+                    .await()
+                
+                // Update local state
+                _currentProfile.value = _currentProfile.value?.copy(fullname = fullName)
+                onComplete(true)
+            } catch (e: Exception) {
+                onComplete(false)
+            }
+        }
+    }
 }

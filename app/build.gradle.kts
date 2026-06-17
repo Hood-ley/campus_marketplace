@@ -1,12 +1,13 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    id("com.google.gms.google-services")
+    alias(libs.plugins.google.services)
 }
 
 android {
     namespace = "com.grace.campusmarketplace"
-    compileSdk = 36
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.grace.campusmarketplace"
@@ -36,6 +37,14 @@ android {
     }
 }
 
+// Global opt-in for experimental Material3 APIs and modern JVM target
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        freeCompilerArgs.add("-opt-in=androidx.compose.material3.ExperimentalMaterial3Api")
+    }
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -46,25 +55,17 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
 
-    implementation("androidx.navigation:navigation-compose:2.7.7")
-
+    implementation("androidx.navigation:navigation-compose:2.8.4")
     implementation("io.coil-kt:coil-compose:2.6.0")
-
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
-
-    implementation("androidx.compose.material:material-icons-extended:1.7.8")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.compose.material:material-icons-extended:1.7.5")
     implementation(libs.androidx.navigation.runtime.ktx)
-    //firebase dependencies
-    //firebase BOM - management dependencies for firebase products
+    
+    // Firebase
     implementation(platform("com.google.firebase:firebase-bom:33.1.0"))
-    //firebase authentication product (auth)
     implementation("com.google.firebase:firebase-auth-ktx")
-    //database
     implementation("com.google.firebase:firebase-firestore-ktx")
-    //storage
     implementation("com.google.firebase:firebase-storage-ktx")
-    //coroutines support for firebase i.e a way of handling
-    //background process
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.0")
 
     testImplementation(libs.junit)
