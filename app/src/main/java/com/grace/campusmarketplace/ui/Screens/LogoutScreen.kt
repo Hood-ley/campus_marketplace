@@ -3,11 +3,14 @@ package com.grace.campusmarketplace.ui.Screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -26,8 +29,10 @@ fun LogoutScreen(
     navController: NavController,
     authViewModel: AuthViewModel = viewModel()
 ) {
+    val scrollState = rememberScrollState()
+    
     Box(modifier = Modifier.fillMaxSize()) {
-        // Background Image
+        // Background Image - Full Screen
         Image(
             painter = painterResource(id = R.drawable.sad_anime_boy),
             contentDescription = null,
@@ -35,27 +40,38 @@ fun LogoutScreen(
             contentScale = ContentScale.Crop
         )
 
-        // Dark Overlay for readability
+        // Gradient Overlay for better contrast and depth
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.6f))
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.3f),
+                            Color.Black.copy(alpha = 0.8f)
+                        )
+                    )
+                )
         )
 
+        // Content - Using verticalScroll to prevent cut-offs on small screens
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .verticalScroll(scrollState)
+                .padding(horizontal = 24.dp, vertical = 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            Spacer(modifier = Modifier.height(60.dp))
+
             Text(
                 text = "Are you leaving?",
-                fontSize = 40.sp,
+                fontSize = 42.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
                 textAlign = TextAlign.Center,
-                lineHeight = 48.sp
+                lineHeight = 50.sp
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -64,24 +80,33 @@ fun LogoutScreen(
                 text = "We'll miss you! There are so many amazing deals waiting for you.",
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.LightGray
+                color = Color.White.copy(alpha = 0.8f),
+                lineHeight = 24.sp
             )
 
+            Spacer(modifier = Modifier.weight(1f))
             Spacer(modifier = Modifier.height(48.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 32.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 OutlinedButton(
                     onClick = { navController.popBackStack() },
                     modifier = Modifier
                         .weight(1f)
-                        .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
+                        .height(60.dp),
+                    shape = RoundedCornerShape(18.dp),
                     border = androidx.compose.foundation.BorderStroke(2.dp, Color.White)
                 ) {
-                    Text("Stay", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(
+                        "Stay", 
+                        color = Color.White, 
+                        fontWeight = FontWeight.Bold, 
+                        fontSize = 18.sp
+                    )
                 }
 
                 Button(
@@ -93,11 +118,17 @@ fun LogoutScreen(
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .height(56.dp),
+                        .height(60.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(18.dp),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
                 ) {
-                    Text("Logout", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(
+                        "Logout", 
+                        color = Color.White, 
+                        fontWeight = FontWeight.Bold, 
+                        fontSize = 18.sp
+                    )
                 }
             }
         }

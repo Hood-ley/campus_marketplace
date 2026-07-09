@@ -50,8 +50,9 @@ fun EditProductScreen(
     var category by remember { mutableStateOf("Electronics") }
     var imageUri by remember { mutableStateOf<Uri?>(null) }
     var existingImageUrl by remember { mutableStateOf("") }
+    var isService by remember { mutableStateOf(false) }
     
-    val categories = listOf("Electronics", "Clothing", "Books", "Furniture", "Others")
+    val categories = listOf("Electronics", "Clothing", "Books", "Furniture", "Beauty & Hair", "Services", "Others")
     val isLoading = productState is ProductState.Loading
 
     LaunchedEffect(productId) {
@@ -66,6 +67,7 @@ fun EditProductScreen(
             price = p.price.toString()
             category = p.category
             existingImageUrl = p.imageUrl
+            isService = p.isService
         } else if (productState is ProductState.UploadSuccess) {
             navController.popBackStack()
         }
@@ -145,7 +147,12 @@ fun EditProductScreen(
                     categories.forEach { cat ->
                         FilterChip(
                             selected = category == cat,
-                            onClick = { category = cat },
+                            onClick = { 
+                                category = cat 
+                                if (cat == "Services" || cat == "Beauty & Hair") {
+                                    isService = true
+                                }
+                            },
                             label = { Text(cat) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = Color(0xFF4A148C).copy(alpha = 0.2f),
@@ -160,6 +167,20 @@ fun EditProductScreen(
                             )
                         )
                     }
+                }
+            }
+
+            // Service Toggle
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(
+                    checked = isService,
+                    onCheckedChange = { isService = it },
+                    colors = SwitchDefaults.colors(checkedThumbColor = Color(0xFF4A148C))
+                )
+                Spacer(Modifier.width(8.dp))
+                Column {
+                    Text("This is a Service", fontWeight = FontWeight.Bold)
+                    Text("Check this for Hair Styling, Nail work, etc.", style = MaterialTheme.typography.bodySmall)
                 }
             }
 
@@ -226,7 +247,8 @@ fun EditProductScreen(
                         price = price.toDoubleOrNull() ?: 0.0,
                         category = category,
                         imageUri = imageUri,
-                        existingImageUrl = existingImageUrl
+                        existingImageUrl = existingImageUrl,
+                        isService = isService
                     )
                 },
                 modifier = Modifier.fillMaxWidth().height(50.dp),

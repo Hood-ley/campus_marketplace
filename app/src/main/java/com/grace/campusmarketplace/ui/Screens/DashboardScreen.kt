@@ -61,6 +61,13 @@ fun DashboardScreen(
     var searchQuery by remember { mutableStateOf("") }
     var showLogoutDialog by remember { mutableStateOf(false) }
 
+    // Start listening to notifications when profile is available
+    LaunchedEffect(profile) {
+        profile?.let {
+            orderViewModel?.listenToNotifications(it.uid)
+        }
+    }
+
     LaunchedEffect(authState) {
         if (authState is AuthState.Logout) {
             navController.navigate(Screen.Login.route) {
