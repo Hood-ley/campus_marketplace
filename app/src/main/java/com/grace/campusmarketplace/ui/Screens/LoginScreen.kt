@@ -37,16 +37,15 @@ import com.grace.campusmarketplace.viewmodel.AuthViewModel
 @Composable
 fun LoginScreen(
     navController: NavController,
-    authViewModel: AuthViewModel = viewModel()
+    authViewModel: AuthViewModel? = null
 ) {
+    val authState = authViewModel?.authState?.collectAsState()?.value ?: AuthState.Idle
+    val isLoading = authState is AuthState.Loading
+    val errorMessage = (authState as? AuthState.Error)?.message
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-
-    val authState by authViewModel.authState.collectAsState()
-    val isLoading = authState is AuthState.Loading
-    val errorMessage = (authState as? AuthState.Error)?.message
 
     LaunchedEffect(authState) {
         if (authState is AuthState.Success) {
@@ -176,7 +175,7 @@ fun LoginScreen(
 
             Button(
                 onClick = {
-                    authViewModel.Login(
+                    authViewModel?.Login(
                         email,
                         password
                     )

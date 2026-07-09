@@ -41,7 +41,7 @@ fun SplashScreen(navController: NavController) {
 
         delay(2500)
 
-        navController.navigate(Screen.Login.route) {
+        navController.navigate(Screen.Onboarding.route) {
             popUpTo(Screen.Splash.route) {
                 inclusive = true
             }

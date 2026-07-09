@@ -35,8 +35,11 @@ import com.grace.campusmarketplace.viewmodel.AuthViewModel
 @Composable
 fun RegisterScreen(
     navController: NavController,
-    authViewModel: AuthViewModel = viewModel()
+    authViewModel: AuthViewModel? = null
 ) {
+    val authState = authViewModel?.authState?.collectAsState()?.value ?: AuthState.Idle
+    val isLoading = authState is AuthState.Loading
+    val errorMessage = (authState as? AuthState.Error)?.message
 
     var fullname by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -48,10 +51,6 @@ fun RegisterScreen(
 
     var selectedRole by remember { mutableStateOf("Student") }
     val roles = listOf("Student", "Admin")
-
-    val authState by authViewModel.authState.collectAsState()
-    val isLoading = authState is AuthState.Loading
-    val errorMessage = (authState as? AuthState.Error)?.message
 
     LaunchedEffect(authState) {
         if (authState is AuthState.Success) {
@@ -253,7 +252,7 @@ fun RegisterScreen(
                 onClick = {
                     if (password == confirmPassword) {
 
-                        authViewModel.register(
+                        authViewModel?.register(
                             fullname,
                             email,
                             password,

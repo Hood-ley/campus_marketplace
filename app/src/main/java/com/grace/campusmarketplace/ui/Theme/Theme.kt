@@ -12,12 +12,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey40,
+    primary = PremiumAccent,
+    secondary = PremiumAccent,
     tertiary = Grey,
 
-    background = Black,
-    surface = DarkGrey,
+    background = PremiumDarkBackground,
+    surface = PremiumDarkSurface,
 
     onPrimary = White,
     onSecondary = White,
@@ -28,8 +28,8 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
+    primary = PremiumAccent,
+    secondary = PremiumAccent,
     tertiary = Grey,
 
     background = White,

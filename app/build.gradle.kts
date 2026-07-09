@@ -67,6 +67,9 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("com.google.firebase:firebase-storage-ktx")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.0")
+    
+    // Cloudinary
+    implementation("com.cloudinary:cloudinary-android:3.1.2")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

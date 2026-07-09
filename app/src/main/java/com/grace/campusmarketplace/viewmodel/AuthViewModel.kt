@@ -74,7 +74,6 @@ class AuthViewModel : ViewModel(){
                     email = email,
                     role = role
                 )
-                // save to firestore inside the users collection
                 db.collection("users")
                     .document(uid) //unique identifier
                     .set(profile.toMap())
@@ -118,7 +117,7 @@ class AuthViewModel : ViewModel(){
                     .document(uid)
                     .get().await()
                 // pack our data into our model class
-                val profile = UserProfile(
+                val profile = doc.toObject(UserProfile::class.java) ?: UserProfile(
                     uid = uid,
                     fullname = doc.getString("fullname") ?: "",
                     email = doc.getString("email") ?: "",
@@ -167,6 +166,21 @@ class AuthViewModel : ViewModel(){
                 
                 // Update local state
                 _currentProfile.value = _currentProfile.value?.copy(fullname = fullName)
+                onComplete(true)
+            } catch (e: Exception) {
+                onComplete(false)
+            }
+        }
+    }
+
+    fun agreeToTax(onComplete: (Boolean) -> Unit) {
+        val uid = auth.currentUser?.uid ?: return
+        viewModelScope.launch {
+            try {
+                db.collection("users").document(uid)
+                    .update("hasAgreedToTax", true)
+                    .await()
+                _currentProfile.value = _currentProfile.value?.copy(hasAgreedToTax = true)
                 onComplete(true)
             } catch (e: Exception) {
                 onComplete(false)

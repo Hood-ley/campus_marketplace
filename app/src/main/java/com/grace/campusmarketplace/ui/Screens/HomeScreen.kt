@@ -1,183 +1,114 @@
 package com.grace.campusmarketplace.ui.Screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.grace.campusmarketplace.model.Product
 import com.grace.campusmarketplace.navigation.Screen
+import com.grace.campusmarketplace.viewmodel.ProductViewModel
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(navController: NavController) {
+fun HomeScreen(
+    navController: NavController,
+    productViewModel: ProductViewModel = viewModel()
+) {
     var searchQuery by remember { mutableStateOf("") }
-    
-    val categories = listOf(
-        Category("Electronics", Icons.Default.Devices),
-        Category("Books", Icons.AutoMirrored.Filled.MenuBook),
-        Category("Fashion", Icons.Default.Checkroom),
-        Category("Furniture", Icons.Default.Chair),
-        Category("Services", Icons.Default.Build)
-    )
+    val products by productViewModel.products.collectAsState()
 
-    val products = listOf(
-        MarketProduct("1", "MacBook Air M2", "95,000", "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?q=80&w=500", "Electronics"),
-        MarketProduct("2", "Scientific Calculator", "2,500", "https://images.unsplash.com/photo-1574607383476-f517f220d356?q=80&w=500", "Electronics"),
-        MarketProduct("3", "Nike Air Force 1", "4,500", "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?q=80&w=500", "Fashion"),
-        MarketProduct("4", "Engineering Drawing Kit", "3,200", "https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=500", "Books"),
-        MarketProduct("5", "Study Desk Lamp", "1,800", "https://images.unsplash.com/photo-1534073828943-f801091bb18c?q=80&w=500", "Furniture"),
-        MarketProduct("6", "Kotlin Programming Book", "1,500", "https://images.unsplash.com/photo-1512428559083-a401a6ed9959?q=80&w=500", "Books")
-    )
+    val filteredProducts = if (searchQuery.isEmpty()) {
+        products
+    } else {
+        products.filter {
+            it.name.contains(searchQuery, ignoreCase = true) ||
+            it.description.contains(searchQuery, ignoreCase = true)
+        }
+    }
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(
-                            "Campus Marketplace",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                        Text(
-                            "Campus Trading Hub",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.7f)
-                        )
-                    }
+                    Text(
+                        "Campus Marketplace",
+                        color = Color(0xFF4A148C),
+                        fontWeight = FontWeight.Bold
+                    )
                 },
                 actions = {
-                    IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
+                    IconButton(onClick = { navController.navigate(Screen.Login.route) }) {
                         Icon(
-                            imageVector = Icons.Default.AccountCircle,
-                            contentDescription = "Profile",
-                            tint = Color.White,
-                            modifier = Modifier.size(32.dp)
+                            imageVector = Icons.AutoMirrored.Filled.Logout,
+                            contentDescription = "Logout",
+                            tint = Color(0xFF4A148C)
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF0F172A)
-                )
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { navController.navigate(Screen.UploadProduct.route) },
-                containerColor = Color(0xFF3B82F6),
-                contentColor = Color.White,
-                shape = RoundedCornerShape(16.dp)
+                containerColor = Color(0xFF4A148C),
+                contentColor = Color.White
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Sell Product")
+                Icon(Icons.Default.Add, contentDescription = "Add Product")
             }
-        }
+        },
+        containerColor = Color(0xFFF5F5F5)
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xFF0F172A),
-                            Color(0xFF1E293B),
-                            Color(0xFF111827)
-                        )
-                    )
-                )
         ) {
-            // Search Bar
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                placeholder = { Text("Search products, books...", color = Color.Gray) },
+                placeholder = { Text("Search products...", color = Color.Gray) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color.Gray) },
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = Color.White.copy(alpha = 0.05f),
-                    focusedContainerColor = Color.White.copy(alpha = 0.1f),
-                    unfocusedBorderColor = Color.Transparent,
-                    focusedBorderColor = Color(0xFF3B82F6),
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White
+                    unfocusedContainerColor = Color.White,
+                    focusedContainerColor = Color.White,
+                    unfocusedBorderColor = Color.LightGray,
+                    focusedBorderColor = Color(0xFF4A148C)
                 ),
                 singleLine = true
             )
 
-            // Categories Section
-            Text(
-                "Categories",
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                fontWeight = FontWeight.SemiBold
-            )
-
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 80.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                items(categories) { category ->
-                    CategoryItem(category)
-                }
-            }
-
-            // Products Section
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Recent Listings",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold
-                )
-                TextButton(onClick = { /* See all */ }) {
-                    Text("See All", color = Color(0xFF3B82F6))
-                }
-            }
-
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(products) { product ->
-                    ProductCard(product) {
+                items(filteredProducts) { product ->
+                    ProductListItem(product) {
                         navController.navigate(Screen.ProductDetail.createRoute(product.id))
                     }
                 }
@@ -187,92 +118,83 @@ fun HomeScreen(navController: NavController) {
 }
 
 @Composable
-fun CategoryItem(category: Category) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clickable { /* Filter logic */ }
-    ) {
-        Surface(
-            modifier = Modifier.size(56.dp),
-            shape = CircleShape,
-            color = Color.White.copy(alpha = 0.08f)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = category.icon,
-                    contentDescription = category.name,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = category.name,
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.White.copy(alpha = 0.8f)
-        )
-    }
-}
-
-@Composable
-fun ProductCard(product: MarketProduct, onClick: () -> Unit) {
+fun ProductListItem(product: Product, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White.copy(alpha = 0.05f)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            .padding(horizontal = 16.dp)
+            .shadow(4.dp, RoundedCornerShape(12.dp)),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
-        Column {
+        Row(
+            modifier = Modifier
+                .padding(12.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             AsyncImage(
                 model = product.imageUrl,
                 contentDescription = product.name,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(130.dp)
-                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
+                    .size(100.dp)
+                    .clip(RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop
             )
-            
-            Column(modifier = Modifier.padding(12.dp)) {
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = product.name,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    maxLines = 1,
+                    color = Color.Black
+                )
+                Text(
+                    text = product.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Ksh ${product.price}",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = Color(0xFF3B82F6),
-                    fontWeight = FontWeight.ExtraBold
+                    text = "Ksh ${String.format(Locale.getDefault(), "%,.0f", product.price)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color(0xFF4A148C),
+                    fontWeight = FontWeight.Bold
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.LocationOn,
-                        contentDescription = null,
-                        tint = Color.Gray,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "Main Campus",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.Gray
-                    )
+
+                if (product.ratingCount > 0) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            tint = Color(0xFFFFB300),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = String.format(Locale.getDefault(), "%.1f (%d)", product.averageRating, product.ratingCount),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedButton(
+                    onClick = onClick,
+                    modifier = Modifier.align(Alignment.End),
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, Color(0xFF4A148C)),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
+                ) {
+                    Text("View Details", color = Color(0xFF4A148C))
                 }
             }
         }
     }
 }
-
-data class Category(val name: String, val icon: ImageVector)
-data class MarketProduct(val id: String, val name: String, val price: String, val imageUrl: String, val category: String)
