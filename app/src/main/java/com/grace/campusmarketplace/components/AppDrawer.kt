@@ -25,6 +25,7 @@ fun AppDrawer(
     onCartClick: () -> Unit = {},
     onOrdersClick: () -> Unit = {},
     onFavoritesClick: () -> Unit = {},
+    onMessagesClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onHelpClick: () -> Unit = {},
     onAboutClick: () -> Unit = {},
@@ -111,6 +112,14 @@ fun AppDrawer(
             icon = { Icon(Icons.Default.Favorite, contentDescription = null) },
             selected = currentRoute == "favorites",
             onClick = onFavoritesClick,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
+
+        NavigationDrawerItem(
+            label = { Text("Messages") },
+            icon = { Icon(Icons.Default.Email, contentDescription = null) },
+            selected = currentRoute == "messages",
+            onClick = onMessagesClick,
             modifier = Modifier.padding(horizontal = 12.dp)
         )
 

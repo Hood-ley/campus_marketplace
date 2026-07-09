@@ -19,13 +19,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.grace.campusmarketplace.navigation.Screen
 import com.grace.campusmarketplace.viewmodel.ProductViewModel
+import com.grace.campusmarketplace.viewmodel.FavoritesViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchResultsScreen(
     navController: NavController,
     query: String,
-    productViewModel: ProductViewModel = viewModel()
+    productViewModel: ProductViewModel = viewModel(),
+    favoritesViewModel: FavoritesViewModel = viewModel()
 ) {
     var currentQuery by remember { mutableStateOf(query) }
     val products by productViewModel.products.collectAsState()
@@ -107,7 +109,10 @@ fun SearchResultsScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(filteredProducts, key = { it.id }) { product ->
-                        ModernProductCard(product = product) {
+                        ModernProductCard(
+                            product = product,
+                            favoritesViewModel = favoritesViewModel
+                        ) {
                             navController.navigate(Screen.ProductDetail.createRoute(product.id))
                         }
                     }

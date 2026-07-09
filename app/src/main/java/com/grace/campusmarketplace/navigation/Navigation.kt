@@ -9,6 +9,8 @@ import androidx.navigation.navArgument
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.grace.campusmarketplace.ui.Screens.*
 import com.grace.campusmarketplace.viewmodel.CartViewModel
+import com.grace.campusmarketplace.viewmodel.OrderViewModel
+import com.grace.campusmarketplace.viewmodel.FavoritesViewModel
 
 @Composable
 fun CampusMarketplaceNavGraph(
@@ -17,6 +19,8 @@ fun CampusMarketplaceNavGraph(
     val authViewModel: com.grace.campusmarketplace.viewmodel.AuthViewModel = viewModel()
     val productViewModel: com.grace.campusmarketplace.viewmodel.ProductViewModel = viewModel()
     val cartViewModel: CartViewModel = viewModel()
+    val orderViewModel: OrderViewModel = viewModel()
+    val favoritesViewModel: FavoritesViewModel = viewModel()
 
     NavHost(
         navController = navController,
@@ -49,27 +53,33 @@ fun CampusMarketplaceNavGraph(
 
         // Dashboard Screen
         composable(Screen.Dashboard.route) {
-            DashboardScreen(navController, authViewModel, productViewModel)
+            DashboardScreen(
+                navController = navController,
+                authViewModel = authViewModel,
+                productViewModel = productViewModel,
+                orderViewModel = orderViewModel,
+                favoritesViewModel = favoritesViewModel
+            )
         }
 
         // Logout Screen
         composable(Screen.Logout.route) {
-            LogoutScreen(navController)
+            LogoutScreen(navController, authViewModel)
         }
 
         // Profile Screen
         composable(Screen.Profile.route) {
-            ProfileScreen(navController)
+            ProfileScreen(navController, authViewModel)
         }
 
         // Edit Profile Screen
         composable(Screen.EditProfile.route) {
-            EditProfileScreen(navController)
+            EditProfileScreen(navController, authViewModel)
         }
 
         // Upload Product Screen
         composable(Screen.UploadProduct.route) {
-            UploadProductsScreen(navController)
+            UploadProductsScreen(navController, authViewModel, productViewModel)
         }
 
         // Product Detail Screen
@@ -82,7 +92,12 @@ fun CampusMarketplaceNavGraph(
             )
         ) { backStack ->
             val productId = backStack.arguments?.getString("productId") ?: ""
-            ProductDetailScreen(navController, productId, cartViewModel = cartViewModel)
+            ProductDetailScreen(
+                navController = navController,
+                productId = productId,
+                cartViewModel = cartViewModel,
+                favoritesViewModel = favoritesViewModel
+            )
         }
 
         // Edit Product Screen
@@ -104,7 +119,12 @@ fun CampusMarketplaceNavGraph(
             arguments = listOf(navArgument("query") { type = NavType.StringType })
         ) { backStack ->
             val query = backStack.arguments?.getString("query") ?: ""
-            SearchResultsScreen(navController, query)
+            SearchResultsScreen(
+                navController = navController,
+                query = query,
+                productViewModel = productViewModel,
+                favoritesViewModel = favoritesViewModel
+            )
         }
 
         // Cart
@@ -119,12 +139,12 @@ fun CampusMarketplaceNavGraph(
 
         // Order History
         composable(Screen.OrderHistory.route) {
-            OrderHistoryScreen(navController)
+            OrderHistoryScreen(navController, orderViewModel, authViewModel)
         }
 
         // Favorites
         composable(Screen.Favorites.route) {
-            FavoritesScreen(navController)
+            FavoritesScreen(navController, favoritesViewModel)
         }
 
         // Messages
@@ -143,12 +163,12 @@ fun CampusMarketplaceNavGraph(
 
         // Notifications
         composable(Screen.Notifications.route) {
-            NotificationsScreen(navController)
+            NotificationsScreen(navController, orderViewModel, authViewModel)
         }
 
         // Settings
         composable(Screen.Settings.route) {
-            SettingsScreen(navController)
+            SettingsScreen(navController, authViewModel)
         }
 
         // Help
@@ -168,17 +188,18 @@ fun CampusMarketplaceNavGraph(
 
         // Manage Orders (Seller)
         composable(Screen.ManageOrders.route) {
-            ManageOrdersScreen(navController)
+            ManageOrdersScreen(navController, orderViewModel, authViewModel)
         }
 
         // My Products (Seller)
         composable(Screen.MyProducts.route) {
-            MyProductsScreen(navController)
+            MyProductsScreen(navController, productViewModel, authViewModel)
         }
 
         // Admin Portal
         composable(Screen.AdminPortal.route) {
-            AdminPortalScreen(navController)
+            val complaintViewModel: com.grace.campusmarketplace.viewmodel.ComplaintViewModel = viewModel()
+            AdminPortalScreen(navController, orderViewModel, complaintViewModel)
         }
 
         // Complaint Screen
@@ -191,7 +212,8 @@ fun CampusMarketplaceNavGraph(
         ) { backStack ->
             val targetId = backStack.arguments?.getString("targetId") ?: ""
             val targetName = backStack.arguments?.getString("targetName") ?: ""
-            ComplaintScreen(navController, targetId, targetName)
+            val complaintViewModel: com.grace.campusmarketplace.viewmodel.ComplaintViewModel = viewModel()
+            ComplaintScreen(navController, targetId, targetName, authViewModel, complaintViewModel)
         }
     }
 }

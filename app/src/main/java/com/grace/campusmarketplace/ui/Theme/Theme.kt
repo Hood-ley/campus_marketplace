@@ -28,12 +28,12 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = PremiumAccent,
-    secondary = PremiumAccent,
+    primary = Color(0xFF4A148C),
+    secondary = Color(0xFF4A148C),
     tertiary = Grey,
 
-    background = White,
-    surface = LightGrey,
+    background = Color(0xFFF5F5F5),
+    surface = Color.White,
 
     onPrimary = White,
     onSecondary = White,

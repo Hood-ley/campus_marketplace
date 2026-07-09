@@ -3,7 +3,6 @@ package com.grace.campusmarketplace.ui.Screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -19,18 +18,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import java.util.Locale
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.grace.campusmarketplace.components.AppBottomBar
@@ -43,6 +38,8 @@ import com.grace.campusmarketplace.viewmodel.AuthState
 import com.grace.campusmarketplace.viewmodel.AuthViewModel
 import com.grace.campusmarketplace.viewmodel.ProductState
 import com.grace.campusmarketplace.viewmodel.ProductViewModel
+import com.grace.campusmarketplace.viewmodel.FavoritesViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,7 +47,9 @@ import kotlinx.coroutines.launch
 fun DashboardScreen(
     navController: NavController,
     authViewModel: AuthViewModel? = null,
-    productViewModel: ProductViewModel? = null
+    productViewModel: ProductViewModel? = null,
+    orderViewModel: com.grace.campusmarketplace.viewmodel.OrderViewModel? = null,
+    favoritesViewModel: FavoritesViewModel = viewModel()
 ) {
     val authState = authViewModel?.authState?.collectAsState()?.value ?: AuthState.Idle
     val profile = authViewModel?.currentProfile?.collectAsState()?.value
@@ -70,7 +69,6 @@ fun DashboardScreen(
         }
     }
 
-    // Default to a guest-like view if profile is null for preview purposes
     val userProfile = profile ?: com.grace.campusmarketplace.model.UserProfile(
         uid = "preview",
         fullname = "Campus Student",
@@ -104,6 +102,10 @@ fun DashboardScreen(
                     scope.launch { drawerState.close() }
                     navController.navigate(Screen.OrderHistory.route)
                 },
+                onLogoutClick = {
+                    scope.launch { drawerState.close() }
+                    showLogoutDialog = true
+                },
                 onFavoritesClick = {
                     scope.launch { drawerState.close() }
                     navController.navigate(Screen.Favorites.route)
@@ -120,6 +122,10 @@ fun DashboardScreen(
                     scope.launch { drawerState.close() }
                     navController.navigate(Screen.About.route)
                 },
+                onMessagesClick = {
+                    scope.launch { drawerState.close() }
+                    navController.navigate(Screen.Messages.route)
+                },
                 onManageOrdersClick = {
                     scope.launch { drawerState.close() }
                     navController.navigate(Screen.ManageOrders.route)
@@ -131,10 +137,6 @@ fun DashboardScreen(
                 onAdminPortalClick = {
                     scope.launch { drawerState.close() }
                     navController.navigate(Screen.AdminPortal.route)
-                },
-                onLogoutClick = {
-                    scope.launch { drawerState.close() }
-                    showLogoutDialog = true
                 }
             )
         }
@@ -158,12 +160,18 @@ fun DashboardScreen(
                         },
                         actions = {
                             IconButton(onClick = { navController.navigate(Screen.Notifications.route) }) {
-                                BadgedBox(badge = { Badge { Text("3") } }) {
-                                    Icon(Icons.Default.Notifications, contentDescription = "Notifications")
+                                val notifications = orderViewModel?.notifications?.collectAsState()?.value ?: emptyList()
+                                val unreadCount = notifications.count { !it.isRead }
+                                if (unreadCount > 0) {
+                                    BadgedBox(badge = { Badge { Text(unreadCount.toString()) } }) {
+                                        Icon(Icons.Default.Notifications, contentDescription = "Notifications", tint = Color(0xFF4A148C))
+                                    }
+                                } else {
+                                    Icon(Icons.Default.Notifications, contentDescription = "Notifications", tint = Color(0xFF4A148C))
                                 }
                             }
                             IconButton(onClick = { navController.navigate(Screen.Cart.route) }) {
-                                Icon(Icons.Default.ShoppingCart, contentDescription = "Cart")
+                                Icon(Icons.Default.ShoppingCart, contentDescription = "Cart", tint = Color(0xFF4A148C))
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -190,14 +198,6 @@ fun DashboardScreen(
                         text = { Text("Sell Item") }
                     )
                 }
-            },
-            bottomBar = {
-                AppBottomBar(
-                    currentRoute = Screen.Dashboard.route,
-                    onDashboardClicked = { /* Already here */ },
-                    onUploadClicked = { navController.navigate(Screen.UploadProduct.route) },
-                    onProfileClicked = { navController.navigate(Screen.Profile.route) }
-                )
             }
         ) { paddingValues ->
             LazyVerticalGrid(
@@ -218,7 +218,9 @@ fun DashboardScreen(
                             color = Color.Black,
                             modifier = Modifier.padding(vertical = 12.dp)
                         )
-                        CategoryList()
+                        CategoryList { categoryName ->
+                            navController.navigate(Screen.SearchResults.createRoute(categoryName))
+                        }
                         
                         Spacer(modifier = Modifier.height(24.dp))
                         
@@ -240,22 +242,17 @@ fun DashboardScreen(
                             }
                         }
                     }
-                    is ProductState.Error -> {
-                        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(2) }) {
-                            Text(
-                                text = (productState as ProductState.Error).message,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-                    }
                     else -> {
-                        if (products.isEmpty() && productState !is ProductState.Loading) {
+                        if (products.isEmpty()) {
                             item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(2) }) {
                                 EmptyStateView()
                             }
                         } else {
                             items(products) { product ->
-                                ModernProductCard(product = product) {
+                                ModernProductCard(
+                                    product = product,
+                                    favoritesViewModel = favoritesViewModel
+                                ) {
                                     navController.navigate(Screen.ProductDetail.createRoute(product.id))
                                 }
                             }
@@ -274,136 +271,6 @@ fun DashboardScreen(
             },
             onDismiss = { showLogoutDialog = false }
         )
-    }
-}
-
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
-@Composable
-fun DashboardScreenPreview() {
-    val navController = androidx.navigation.compose.rememberNavController()
-    val mockProducts = listOf(
-        Product(
-            id = "1",
-            name = "HP EliteBook 840 G5",
-            price = 45000.0,
-            category = "Tech",
-            imageUrl = "https://example.com/laptop.jpg",
-            averageRating = 4.5,
-            ratingCount = 10
-        ),
-        Product(
-            id = "2",
-            name = "Organic Chemistry Textbook",
-            price = 2500.0,
-            category = "Books",
-            imageUrl = "https://example.com/book.jpg",
-            averageRating = 4.8,
-            ratingCount = 5
-        ),
-        Product(
-            id = "3",
-            name = "Study Desk Lamp",
-            price = 1200.0,
-            category = "Home",
-            imageUrl = "https://example.com/lamp.jpg",
-            averageRating = 4.0,
-            ratingCount = 15
-        ),
-        Product(
-            id = "4",
-            name = "Gaming Mouse",
-            price = 3500.0,
-            category = "Tech",
-            imageUrl = "https://example.com/mouse.jpg",
-            averageRating = 4.2,
-            ratingCount = 8
-        )
-    )
-
-    com.grace.campusmarketplace.ui.Theme.CampusMarketplaceTheme {
-        Scaffold(
-            topBar = {
-                Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
-                    TopAppBar(
-                        title = { 
-                            Text(
-                                "Campus Market", 
-                                fontWeight = FontWeight.ExtraBold,
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = Color(0xFF4A148C)
-                            ) 
-                        },
-                        navigationIcon = {
-                            IconButton(onClick = { }) {
-                                Icon(Icons.Default.Menu, contentDescription = "Menu", tint = Color(0xFF4A148C))
-                            }
-                        },
-                        actions = {
-                            IconButton(onClick = { }) {
-                                BadgedBox(badge = { Badge { Text("3") } }) {
-                                    Icon(Icons.Default.Notifications, contentDescription = "Notifications")
-                                }
-                            }
-                            IconButton(onClick = { }) {
-                                Icon(Icons.Default.ShoppingCart, contentDescription = "Cart")
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-                    )
-                    SearchBar(
-                        query = "",
-                        onQueryChange = { },
-                        onSearch = { },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                    )
-                }
-            },
-            bottomBar = {
-                AppBottomBar(
-                    currentRoute = Screen.Dashboard.route,
-                    onDashboardClicked = { },
-                    onUploadClicked = { },
-                    onProfileClicked = { }
-                )
-            }
-        ) { paddingValues ->
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(2) }) {
-                    Column {
-                        Text(
-                            text = "Categories",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black,
-                            modifier = Modifier.padding(vertical = 12.dp)
-                        )
-                        CategoryList()
-                        
-                        Spacer(modifier = Modifier.height(24.dp))
-                        
-                        Text(
-                            text = "Popular Now",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black,
-                            modifier = Modifier.padding(bottom = 12.dp)
-                        )
-                    }
-                }
-
-                items(mockProducts) { product ->
-                    ModernProductCard(product = product) { }
-                }
-            }
-        }
     }
 }
 
@@ -438,19 +305,17 @@ fun SearchBar(
             .shadow(4.dp, RoundedCornerShape(16.dp)),
         placeholder = { Text("Search products...", color = Color.Gray) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF4A148C)) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Default.Clear, contentDescription = null)
-                }
-            }
-        },
         singleLine = true,
         shape = RoundedCornerShape(16.dp),
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+            imeAction = androidx.compose.ui.text.input.ImeAction.Search
+        ),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+            onSearch = { onSearch() }
+        ),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.White,
             unfocusedContainerColor = Color.White,
-            disabledContainerColor = Color.White,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
         )
@@ -458,7 +323,7 @@ fun SearchBar(
 }
 
 @Composable
-fun CategoryList() {
+fun CategoryList(onCategoryClick: (String) -> Unit) {
     val categories = listOf(
         CategoryItem("Books", Icons.Default.MenuBook, Color(0xFFE3F2FD), Color(0xFF1976D2)),
         CategoryItem("Tech", Icons.Default.Laptop, Color(0xFFF3E5F5), Color(0xFF7B1FA2)),
@@ -474,7 +339,7 @@ fun CategoryList() {
         items(categories) { category ->
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.clickable { /* Filter logic */ }
+                modifier = Modifier.clickable { onCategoryClick(category.name) }
             ) {
                 Box(
                     modifier = Modifier
@@ -483,20 +348,9 @@ fun CategoryList() {
                         .background(category.bgColor),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = category.icon,
-                        contentDescription = category.name,
-                        tint = category.accentColor,
-                        modifier = Modifier.size(28.dp)
-                    )
+                    Icon(category.icon, null, tint = category.accentColor, modifier = Modifier.size(28.dp))
                 }
-                Text(
-                    text = category.name, 
-                    style = MaterialTheme.typography.labelLarge, 
-                    modifier = Modifier.padding(top = 8.dp),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.DarkGray
-                )
+                Text(category.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
             }
         }
     }
@@ -505,7 +359,14 @@ fun CategoryList() {
 data class CategoryItem(val name: String, val icon: ImageVector, val bgColor: Color, val accentColor: Color)
 
 @Composable
-fun ModernProductCard(product: Product, onClick: () -> Unit) {
+fun ModernProductCard(
+    product: Product, 
+    favoritesViewModel: FavoritesViewModel = viewModel(),
+    onClick: () -> Unit
+) {
+    val favoriteIds by favoritesViewModel.favoriteProductIds.collectAsState()
+    val isFavorite = favoriteIds.contains(product.id)
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -523,61 +384,32 @@ fun ModernProductCard(product: Product, onClick: () -> Unit) {
                         .fillMaxWidth()
                         .height(140.dp),
                     contentScale = ContentScale.Crop,
-                    placeholder = painterResource(id = android.R.drawable.ic_menu_gallery),
-                    error = painterResource(id = android.R.drawable.ic_menu_report_image)
+                    placeholder = painterResource(id = android.R.drawable.ic_menu_gallery)
                 )
                 
-                // Favorite Button Overlay
                 IconButton(
-                    onClick = { /* Toggle Favorite */ },
+                    onClick = { favoritesViewModel.toggleFavorite(product) },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(4.dp)
-                        .size(32.dp)
                         .background(Color.White.copy(alpha = 0.7f), CircleShape)
+                        .size(32.dp)
                 ) {
-                    Icon(Icons.Default.FavoriteBorder, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color.Red)
+                    Icon(
+                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = "Favorite",
+                        tint = if (isFavorite) Color.Red else Color.Gray,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
 
             Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    text = product.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = Color.Black
-                )
-                
-                Row(
-                    modifier = Modifier.padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (product.isService) "Chat to Negotiate" else "Ksh ${product.price}",
-                        style = if (product.isService) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium,
-                        color = if (product.isService) Color(0xFF4A148C) else Color(0xFF2E7D32),
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                }
-
+                Text(product.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text("Ksh ${product.price}", style = MaterialTheme.typography.titleMedium, color = Color(0xFF2E7D32), fontWeight = FontWeight.ExtraBold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFFFB300), modifier = Modifier.size(14.dp))
-                    Text(
-                        text = " ${if (product.ratingCount > 0) String.format(Locale.getDefault(), "%.1f", product.averageRating) else "No ratings"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        text = "New",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF1976D2),
-                        modifier = Modifier
-                            .background(Color(0xFFE3F2FD), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
+                    Icon(Icons.Default.Star, null, tint = Color(0xFFFFB300), modifier = Modifier.size(14.dp))
+                    Text(" ${product.averageRating}", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                 }
             }
         }

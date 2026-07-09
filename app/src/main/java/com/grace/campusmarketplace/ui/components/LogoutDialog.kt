@@ -2,6 +2,7 @@ package com.grace.campusmarketplace.ui.components
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,7 +20,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import coil.compose.AsyncImage
 import com.grace.campusmarketplace.R
 
 @Composable
@@ -54,36 +54,40 @@ fun LogoutDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(300.dp)
+                        .height(350.dp)
                         .scale(scale)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFFF5F5F5)),
+                        .clip(RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    // We use painterResource to load the image from drawables
-                    // Make sure to save the image as 'logout_image' in res/drawable
-                    AsyncImage(
-                        model = "https://w0.peakpx.com/wallpaper/52/123/HD-wallpaper-anime-sad-boy-heart-broken-cry.jpg", // Placeholder URL, better to use local resource
+                    Image(
+                        painter = painterResource(id = R.drawable.sad_anime_boy),
                         contentDescription = "Logout Image",
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                        error = painterResource(id = R.drawable.ic_launcher_foreground) // Fallback
+                        contentScale = ContentScale.Crop
                     )
 
-                    // Dark overlay for text readability
+                    // Gradient overlay for better text visibility at the bottom/center
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.4f)),
+                            .background(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        Color.Black.copy(alpha = 0.7f)
+                                    ),
+                                    startY = 300f
+                                )
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Are you\nleaving?",
+                            text = "Are you leaving?",
                             style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             color = Color.White,
                             textAlign = TextAlign.Center,
-                            lineHeight = 40.sp
+                            modifier = Modifier.padding(top = 180.dp)
                         )
                     }
                 }

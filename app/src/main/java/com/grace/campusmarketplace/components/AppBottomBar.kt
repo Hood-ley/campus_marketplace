@@ -22,13 +22,13 @@ fun AppBottomBar(
     onProfileClicked: () -> Unit
 ) {
     NavigationBar(
-        containerColor = Color(0xFF0F172A), // Premium Dark background to match the theme
+        containerColor = Color.White,
         modifier = Modifier.height(64.dp)
     ) {
         val itemColors = NavigationBarItemDefaults.colors(
-            selectedIconColor = Color.White,
-            selectedTextColor = Color.White,
-            indicatorColor = Color(0xFF3B82F6), // Blue accent used in the project
+            selectedIconColor = Color(0xFF4A148C),
+            selectedTextColor = Color(0xFF4A148C),
+            indicatorColor = Color(0xFFF3E5F5),
             unselectedIconColor = Color.Gray,
             unselectedTextColor = Color.Gray,
         )

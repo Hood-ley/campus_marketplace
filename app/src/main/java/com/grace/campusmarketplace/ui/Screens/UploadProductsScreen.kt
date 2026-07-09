@@ -98,6 +98,7 @@ fun UploadProductsScreen(
 
     LaunchedEffect(productState) {
         if (productState is ProductState.UploadSuccess) {
+            productViewModel.resetState()
             navController.popBackStack()
         }
     }

@@ -10,6 +10,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,11 +39,16 @@ fun ProductDetailScreen(
     viewModel: ProductViewModel = viewModel(),
     orderViewModel: OrderViewModel = viewModel(),
     authViewModel: AuthViewModel = viewModel(),
-    cartViewModel: CartViewModel = viewModel()
+    cartViewModel: CartViewModel = viewModel(),
+    favoritesViewModel: FavoritesViewModel = viewModel()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showDeleteDialog by remember { mutableStateOf(false) }
+
+    // Favorites state
+    val favoriteIds by favoritesViewModel.favoriteProductIds.collectAsState()
+    val isFavorite = favoriteIds.contains(productId)
 
     // Delivery selection state
     var selectedDeliveryMethod by remember { mutableStateOf("") }
@@ -103,6 +110,16 @@ fun ProductDetailScreen(
                     }
                 },
                 actions = {
+                    if (productState is ProductState.ProductLoaded) {
+                        val product = (productState as ProductState.ProductLoaded).product
+                        IconButton(onClick = { favoritesViewModel.toggleFavorite(product) }) {
+                            Icon(
+                                imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = "Favorite",
+                                tint = if (isFavorite) Color.Red else Color(0xFF4A148C)
+                            )
+                        }
+                    }
                     IconButton(onClick = { navController.navigate(Screen.Cart.route) }) {
                         val cartItems by cartViewModel.cartItems.collectAsState()
                         BadgedBox(
@@ -251,7 +268,14 @@ fun ProductDetailScreen(
                                         fontWeight = FontWeight.Bold
                                     )
                                     if (product.ratingCount > 0) {
-                                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically, 
+                                            modifier = Modifier
+                                                .padding(vertical = 4.dp)
+                                                .clickable { 
+                                                    navController.navigate(Screen.OrderHistory.route) 
+                                                }
+                                        ) {
                                             repeat(5) { index ->
                                                 Icon(
                                                     imageVector = if (index < product.averageRating.toInt()) Icons.Default.Star else Icons.Outlined.StarOutline,
@@ -262,11 +286,19 @@ fun ProductDetailScreen(
                                             }
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Text(
-                                                text = "${String.format(Locale.getDefault(), "%.1f", product.averageRating)} (${product.ratingCount} reviews)",
+                                                text = "${String.format(Locale.getDefault(), "%.1f", product.averageRating)} (${product.ratingCount} reviews) - View in Orders",
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = Color.Gray
+                                                color = Color(0xFF4A148C),
+                                                fontWeight = FontWeight.Bold
                                             )
                                         }
+                                    } else {
+                                        Text(
+                                            text = "No reviews yet. Buy and be the first to rate!",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = Color.Gray,
+                                            modifier = Modifier.padding(vertical = 4.dp)
+                                        )
                                     }
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
