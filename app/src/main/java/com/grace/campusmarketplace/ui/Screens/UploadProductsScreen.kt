@@ -77,7 +77,7 @@ fun UploadProductsScreen(
             onDismissRequest = { /* Prevent dismissal */ },
             title = { Text("Seller Tax Agreement") },
             text = {
-                Text("By selling on Campus Marketplace, you agree to a 5% platform fee (tax) on every successful sale. This helps us maintain the platform and provide support.")
+                Text("By selling on Campus Marketplace, you agree to a 20% platform fee (tax) on every successful sale. This helps us maintain the platform and provide support.")
             },
             confirmButton = {
                 Button(onClick = {

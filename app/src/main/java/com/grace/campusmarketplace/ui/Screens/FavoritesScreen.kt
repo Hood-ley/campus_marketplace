@@ -20,6 +20,7 @@ import androidx.navigation.NavController
 import com.grace.campusmarketplace.navigation.Screen
 import com.grace.campusmarketplace.viewmodel.FavoritesViewModel
 import com.grace.campusmarketplace.model.Product
+import com.grace.campusmarketplace.ui.components.ModernProductCard
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.clickable
@@ -88,7 +89,7 @@ fun FavoritesScreen(
                         product = product,
                         favoritesViewModel = favoritesViewModel
                     ) {
-                        navController.navigate("product_detail/${product.id}")
+                        navController.navigate(Screen.ProductDetail.createRoute(product.id))
                     }
                 }
             }

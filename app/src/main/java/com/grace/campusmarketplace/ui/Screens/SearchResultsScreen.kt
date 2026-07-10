@@ -17,6 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.grace.campusmarketplace.ui.components.ModernProductCard
+import com.grace.campusmarketplace.ui.components.SearchBar
 import com.grace.campusmarketplace.navigation.Screen
 import com.grace.campusmarketplace.viewmodel.ProductViewModel
 import com.grace.campusmarketplace.viewmodel.FavoritesViewModel

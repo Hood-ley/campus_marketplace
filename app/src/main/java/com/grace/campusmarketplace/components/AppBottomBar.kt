@@ -1,6 +1,7 @@
 package com.grace.campusmarketplace.components
 
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Home
@@ -23,7 +24,7 @@ fun AppBottomBar(
 ) {
     NavigationBar(
         containerColor = Color.White,
-        modifier = Modifier.height(64.dp)
+        modifier = Modifier.navigationBarsPadding()
     ) {
         val itemColors = NavigationBarItemDefaults.colors(
             selectedIconColor = Color(0xFF4A148C),

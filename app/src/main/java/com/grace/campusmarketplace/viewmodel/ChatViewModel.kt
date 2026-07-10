@@ -6,6 +6,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.grace.campusmarketplace.model.ChatMessage
+import com.grace.campusmarketplace.model.Conversation
 import com.grace.campusmarketplace.model.Notification
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,9 +35,20 @@ class ChatViewModel : ViewModel() {
                     timestamp = System.currentTimeMillis()
                 )
                 
-                // Add to a global 'chats' collection for simplicity in this MVP
-                // In a production app, you'd likely use subcollections or a more complex schema
                 db.collection("chats").document(messageId).set(message).await()
+                
+                // Update conversation metadata for easier listing
+                val participants = listOf(senderId, receiverId).sorted()
+                val conversationId = participants.joinToString("_")
+                
+                val conversationData = mapOf(
+                    "lastMessage" to text,
+                    "lastMessageTimestamp" to System.currentTimeMillis(),
+                    "participants" to participants,
+                    "conversationId" to conversationId
+                )
+                
+                db.collection("conversations").document(conversationId).set(conversationData, com.google.firebase.firestore.SetOptions.merge())
                 
                 // Send notification to receiver
                 val notifId = db.collection("notifications").document().id
@@ -44,8 +56,9 @@ class ChatViewModel : ViewModel() {
                     id = notifId,
                     userId = receiverId,
                     title = "New Message from $senderName",
-                    message = text,
-                    type = "MESSAGE"
+                    message = if (text.length > 50) text.take(47) + "..." else text,
+                    type = "MESSAGE",
+                    timestamp = System.currentTimeMillis()
                 )
                 db.collection("notifications").document(notifId).set(notification).await()
                 
@@ -78,6 +91,21 @@ class ChatViewModel : ViewModel() {
                         (it.senderId == otherUserId && it.receiverId == currentUserId)
                     }
                     _messages.value = filtered
+                }
+            }
+    }
+
+    private val _conversations = MutableStateFlow<List<Conversation>>(emptyList())
+    val conversations: StateFlow<List<Conversation>> = _conversations
+
+    fun listenForConversations(userId: String) {
+        db.collection("conversations")
+            .whereArrayContains("participants", userId)
+            .orderBy("lastMessageTimestamp", Query.Direction.DESCENDING)
+            .addSnapshotListener { snapshot, e ->
+                if (snapshot != null) {
+                    val convs = snapshot.toObjects(Conversation::class.java)
+                    _conversations.value = convs
                 }
             }
     }

@@ -20,65 +20,26 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
-import com.grace.campusmarketplace.model.ChatMessage
-import com.grace.campusmarketplace.model.UserProfile
+import com.grace.campusmarketplace.navigation.Screen
+import com.grace.campusmarketplace.viewmodel.AuthViewModel
+import com.grace.campusmarketplace.viewmodel.ChatViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MessagesScreen(navController: NavController) {
-    val db = FirebaseFirestore.getInstance()
-    val auth = FirebaseAuth.getInstance()
-    val currentUserId = auth.currentUser?.uid ?: ""
+fun MessagesScreen(
+    navController: NavController,
+    chatViewModel: ChatViewModel = viewModel(),
+    authViewModel: AuthViewModel = viewModel()
+) {
+    val currentProfile by authViewModel.currentProfile.collectAsState()
+    val conversations by chatViewModel.conversations.collectAsState()
     
-    var chats by remember { mutableStateOf<List<ChatSummary>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(true) }
-
-    LaunchedEffect(currentUserId) {
-        if (currentUserId.isEmpty()) return@LaunchedEffect
-        
-        // Listen for all messages involving current user
-        db.collection("chats")
-            .whereIn("senderId", listOf(currentUserId))
-            .addSnapshotListener { snapshot1, _ ->
-                db.collection("chats")
-                    .whereIn("receiverId", listOf(currentUserId))
-                    .addSnapshotListener { snapshot2, _ ->
-                        val allMsgs = mutableListOf<ChatMessage>()
-                        snapshot1?.toObjects(ChatMessage::class.java)?.let { allMsgs.addAll(it) }
-                        snapshot2?.toObjects(ChatMessage::class.java)?.let { allMsgs.addAll(it) }
-                        
-                        // Group by other user
-                        val grouped = allMsgs.groupBy { 
-                            if (it.senderId == currentUserId) it.receiverId else it.senderId 
-                        }
-                        
-                        val summaries = mutableListOf<ChatSummary>()
-                        
-                        // This is a bit inefficient for MVP, but works to get user names
-                        grouped.forEach { (otherId, msgs) ->
-                            val lastMsg = msgs.maxByOrNull { it.timestamp }
-                            if (lastMsg != null) {
-                                summaries.add(ChatSummary(otherId, "User $otherId", lastMsg.message, lastMsg.timestamp))
-                            }
-                        }
-                        
-                        // Fetch names for summaries
-                        summaries.forEachIndexed { index, summary ->
-                             db.collection("users").document(summary.otherId).get().addOnSuccessListener { doc ->
-                                 val name = doc.getString("fullname") ?: "Unknown User"
-                                 summaries[index] = summary.copy(otherName = name)
-                                 chats = summaries.sortedByDescending { it.lastTimestamp }.toList()
-                             }
-                        }
-                        
-                        chats = summaries.sortedByDescending { it.lastTimestamp }
-                        isLoading = false
-                    }
-            }
+    LaunchedEffect(currentProfile) {
+        currentProfile?.let {
+            chatViewModel.listenForConversations(it.uid)
+        }
     }
 
     Scaffold(
@@ -95,11 +56,7 @@ fun MessagesScreen(navController: NavController) {
         },
         containerColor = Color(0xFFF8F8F8)
     ) { padding ->
-        if (isLoading) {
-            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Color(0xFF4A148C))
-            }
-        } else if (chats.isEmpty()) {
+        if (conversations.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Text("No messages yet.", color = Color.Gray)
             }
@@ -107,9 +64,29 @@ fun MessagesScreen(navController: NavController) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding)
             ) {
-                items(chats) { chat ->
-                    ChatItem(chat) {
-                        navController.navigate("chat/${chat.otherId}")
+                items(conversations) { conversation ->
+                    val otherUserId = conversation.participants.find { it != currentProfile?.uid } ?: ""
+                    
+                    // Fetch other user name (could be optimized with a name cache or in conversation object)
+                    var otherUserName by remember { mutableStateOf("User $otherUserId") }
+                    val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                    LaunchedEffect(otherUserId) {
+                        if (otherUserId.isNotEmpty()) {
+                            db.collection("users").document(otherUserId).get().addOnSuccessListener { doc ->
+                                otherUserName = doc.getString("fullname") ?: "Unknown User"
+                            }
+                        }
+                    }
+
+                    ChatItem(
+                        ChatSummary(
+                            otherId = otherUserId,
+                            otherName = otherUserName,
+                            lastMessage = conversation.lastMessage,
+                            lastTimestamp = conversation.lastMessageTimestamp
+                        )
+                    ) {
+                        navController.navigate(Screen.Chat.createRoute(otherUserId))
                     }
                     HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = Color.LightGray)
                 }

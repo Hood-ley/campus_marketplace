@@ -279,6 +279,17 @@ class OrderViewModel : ViewModel() {
         _orderState.value = OrderState.Idle
     }
 
+    fun clearListeners() {
+        myOrdersListener?.remove()
+        incomingOrdersListener?.remove()
+        allOrdersListener?.remove()
+        notificationsListener?.remove()
+        _notifications.value = emptyList()
+        _myOrders.value = emptyList()
+        _incomingOrders.value = emptyList()
+        _allOrders.value = emptyList()
+    }
+
     override fun onCleared() {
         super.onCleared()
         myOrdersListener?.remove()

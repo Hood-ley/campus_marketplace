@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -39,6 +40,14 @@ fun ChatScreen(
     LaunchedEffect(currentProfile, receiverId) {
         currentProfile?.let {
             chatViewModel.listenForMessages(it.uid, receiverId)
+        }
+    }
+
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            listState.animateScrollToItem(messages.size - 1)
         }
     }
 
@@ -88,14 +97,16 @@ fun ChatScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     FloatingActionButton(
                         onClick = {
-                            currentProfile?.let { profile ->
-                                chatViewModel.sendMessage(
-                                    senderId = profile.uid,
-                                    receiverId = receiverId,
-                                    text = messageText,
-                                    senderName = profile.fullname
-                                )
-                                messageText = ""
+                            if (messageText.isNotBlank()) {
+                                currentProfile?.let { profile ->
+                                    chatViewModel.sendMessage(
+                                        senderId = profile.uid,
+                                        receiverId = receiverId,
+                                        text = messageText,
+                                        senderName = profile.fullname
+                                    )
+                                    messageText = ""
+                                }
                             }
                         },
                         containerColor = Color(0xFF4A148C),
@@ -110,19 +121,26 @@ fun ChatScreen(
         },
         containerColor = Color(0xFFF8F8F8)
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            reverseLayout = false
-        ) {
-            items(messages) { message ->
-                MessageBubble(
-                    message = message,
-                    isMine = message.senderId == currentProfile?.uid
-                )
+        if (messages.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                Text("No messages yet. Say hello!", color = Color.Gray)
+            }
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                reverseLayout = false
+            ) {
+                items(messages) { message ->
+                    MessageBubble(
+                        message = message,
+                        isMine = message.senderId == currentProfile?.uid
+                    )
+                }
             }
         }
     }

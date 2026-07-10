@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -121,7 +122,7 @@ fun ModernProductCard(
 @Composable
 fun CategoryList(onCategoryClick: (String) -> Unit) {
     val categories = listOf(
-        CategoryItem("Books", Icons.Default.MenuBook, Color(0xFFE3F2FD), Color(0xFF1976D2)),
+        CategoryItem("Books", Icons.AutoMirrored.Filled.MenuBook, Color(0xFFE3F2FD), Color(0xFF1976D2)),
         CategoryItem("Tech", Icons.Default.Laptop, Color(0xFFF3E5F5), Color(0xFF7B1FA2)),
         CategoryItem("Home", Icons.Default.Weekend, Color(0xFFFFF3E0), Color(0xFFF57C00)),
         CategoryItem("Fashion", Icons.Default.Checkroom, Color(0xFFE8F5E9), Color(0xFF388E3C)),

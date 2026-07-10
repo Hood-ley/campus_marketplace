@@ -393,7 +393,7 @@ fun AdminOrderCard(
                     }
                 }
                 order.status == "COMPLETED" && order.paymentStatus == "PAID_TO_ADMIN" -> {
-                    val platformFee = order.price * 0.05
+                    val platformFee = order.price * 0.20
                     val sellerPayout = order.price - platformFee + order.deliveryFee
                     
                     Column(
@@ -408,7 +408,7 @@ fun AdminOrderCard(
                             Text("Ksh ${order.price}", style = MaterialTheme.typography.bodySmall)
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Platform Tax (5%):", style = MaterialTheme.typography.bodySmall)
+                            Text("Platform Tax (20%):", style = MaterialTheme.typography.bodySmall)
                             Text("- Ksh ${String.format(Locale.getDefault(), "%.2f", platformFee)}", style = MaterialTheme.typography.bodySmall, color = Color.Red)
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
